@@ -518,7 +518,9 @@ const communityCards = [
   /* Breaks out of .about's centered column to span the full viewport width,
      regardless of how deeply nested the section is. */
   .skills-band {
-    position: static;
+    /* 建構動畫的參考線疊層以這個區段為定位基準，必須是 relative。
+       原本的釘住疊蓋會用 pin-spacer 包住它，所以 static 沒出問題；拿掉釘住後就露餡了。 */
+    position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
     margin-right: calc(50% - 50vw);
