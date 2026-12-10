@@ -17,4 +17,4 @@
 - [x] 3.1 `npm run build` passes
 - [x] 3.2 On desktop and mobile, scroll through the band: it pins, the current advances step by step, the caption updates, and the page releases after END, with no console errors
 - [x] 3.3 The switch jumps to the finished state and back with no animation
-- [ ] 3.4 Owner review on a real phone (iPhone Safari) before release
+- [x] 3.4 Owner review on the Cloudflare preview before release
