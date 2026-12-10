@@ -14,9 +14,11 @@
   --font-cjk: "Noto Sans TC", sans-serif;
   --font-body: var(--font-cjk), var(--font-latin), sans-serif;
 
-  /* Build animation overlay only (src/build-anim). Never used by page
-     content — the blue accent exists solely for guides, frames, handles,
-     size/name labels and the caret while a section is being "built". */
+  /* Build animation overlay (src/build-anim): the blue accent exists for
+     guides, frames, handles, size/name labels and the caret while a section
+     is being "built". One deliberate exception in page content: About's AI
+     flow circuit (src/components/AiFlowCircuit.astro) is drawn in the same
+     blue-frame language, using the dark-theme values below. */
   --color-build: #2f54eb;
   --color-build-guide: rgba(47, 84, 235, 0.38);
   --color-build-member: rgba(47, 84, 235, 0.6);
