@@ -1,0 +1,263 @@
+---
+// About 頁「AI 應用實踐高效設計」互動流程電路。
+// 電路由 src/ai-flow/circuit.ts 在瀏覽器端畫進 SVG；這裡只放外框、說明列、開關與無障礙文字。
+// 樣式用 is:global 但全部掛在 .af 底下，因為 SVG 內容是 JS 產生的，Astro 的 scoped class 套不到。
+const steps = [
+  "01 Claude 釐清需求：把訪談逐字稿和競品資料交給 Claude，整理出痛點與機會。",
+  "沒有 Design System 時，02 建立 Design System：色彩、字級、間距抽成 tokens。",
+  "03 Claude Design 探索：依需求和 tokens 生成多個版面方案，挑選方向再收斂。",
+  "04 Claude Code 原型實作：讀取 tokens 和設計稿產生元件，並確認畫面能正常運作。",
+  "Skill 檢查與設計師審查都通過才往下；沒通過就進入 05 審查調整，帶著具體回饋回到實作，設計迭代。",
+  "06 設計交付：審查通過後整理交付與驗收文件。",
+];
+---
+
+<div class="af" data-af data-mode="desk">
+  <div class="af-pin" data-ref="pinWrap">
+    <div class="af-cam-wrap">
+      <div class="af-cam" data-ref="cam">
+        <div class="af-cam-inner" data-ref="camInner">
+          <svg data-ref="svg" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <button class="af-jump" data-ref="jump" type="button" aria-pressed="false">
+        <svg viewBox="0 0 46 22" aria-hidden="true"
+          ><path class="w" d="M0 15H9M37 15H46"></path><line class="lv" x1="9" y1="15" x2="37" y2="15"></line><circle
+            class="tm"
+            cx="9"
+            cy="15"
+            r="3"></circle><circle class="tm r" cx="37" cy="15" r="3"></circle></svg
+        >
+        <span data-ref="jumpT">直接完成</span>
+      </button>
+    </div>
+    <div class="af-readout" aria-hidden="true">
+      <div class="ro-k"><b data-ref="roStep">01</b></div>
+      <div class="ro-t" data-ref="roTitle">Claude 釐清需求</div>
+      <div class="ro-d" data-ref="roDesc">把訪談逐字稿和競品資料交給 Claude，整理出痛點與機會，先把問題想清楚。</div>
+    </div>
+  </div>
+  <!-- 文字版流程：給讀螢幕軟體；JS 沒執行時直接顯示 -->
+  <ol class="af-text">
+    {steps.map((s) => <li>{s}</li>)}
+  </ol>
+</div>
+
+<script>
+  import { initAiFlow } from "../ai-flow/circuit";
+  document.querySelectorAll<HTMLElement>("[data-af]").forEach((el) => initAiFlow(el));
+</script>
+
+<style is:global>
+  /* 配色沿用 tokens.css 的建構動畫深底色票（[data-build-theme="dark"]） */
+  .af {
+    --bg: #1e1e1e;
+    --text: #f0efec;
+    --text-2: #a8a8a8;
+    --skel: #2c2c2c;
+    --skel2: #383838;
+    --hdr-ai-bg: #f0efec;
+    --hdr-ai-fg: #1e1e1e;
+    --hdr-me-bg: #7b95ff;
+    --hdr-me-fg: #0f1530;
+    --build: #7b95ff;
+    --guide: rgba(123, 149, 255, 0.42);
+    --handle-fill: #1e1e1e;
+    --ok: #ffc069; /* 確認色：Ant orange-4，與網站藍 geekblue 同一套色盤 */
+    color: var(--text);
+  }
+
+  /* JS 沒執行時不顯示空白的電路，改顯示文字版流程 */
+  .af:not(.af-ready) .af-pin {
+    display: none;
+  }
+  .af.af-ready .af-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .af-text {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text-2);
+  }
+
+  /* 桌機：整個電路＋說明列要放得進「畫面高度扣掉導覽列」 */
+  .af-pin {
+    width: min(100%, calc((100svh - 170px - var(--nav-height)) * 1.846));
+    margin-inline: auto;
+    padding-top: 8px;
+  }
+  .af[data-mode="mob"] .af-pin {
+    width: 100%;
+  }
+  .af-cam-wrap {
+    position: relative;
+  }
+  .af-cam {
+    position: relative;
+  }
+  .af[data-mode="mob"]:not(.free) .af-cam {
+    height: calc(100svh - 236px - var(--nav-height));
+    overflow: hidden;
+  }
+  .af-cam-inner {
+    will-change: transform;
+  }
+  .af-cam svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .af-readout {
+    margin-top: 14px;
+    border-top: 1px solid rgba(240, 239, 236, 0.4);
+    padding-top: 12px;
+    height: 112px;
+    overflow: hidden;
+  }
+  .af[data-mode="mob"] .af-readout {
+    height: 150px;
+  }
+  .af .ro-k {
+    font: 500 11px var(--font-mono);
+    color: var(--build);
+    letter-spacing: 0.04em;
+  }
+  .af .ro-t {
+    font-size: 1.375rem;
+    font-weight: 600;
+    margin-top: 2px;
+    color: var(--text);
+  }
+  .af .ro-d {
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 48rem;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+
+  /* 電器開關：一鍵直接顯示完成狀態／回到起點。
+     桌機放在流程圖左下（底邊對齊最底的線，由 JS 計算）；
+     手機放在鏡頭視窗下方，避免蓋到電路。 */
+  .af-jump {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 6px;
+    background: var(--bg);
+    border: 1px solid var(--guide);
+    border-radius: 2px;
+    color: var(--text-2);
+    font: 500 13px var(--font-mono), var(--font-cjk), monospace;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .af[data-mode="mob"] .af-jump {
+    position: static;
+    margin-top: 10px;
+  }
+  .af-jump:hover,
+  .af-jump:focus-visible {
+    border-color: var(--build);
+    color: var(--text);
+    outline: none;
+  }
+  .af-jump svg {
+    width: 46px;
+    height: 22px;
+    overflow: visible;
+  }
+  .af-jump .w {
+    stroke: var(--build);
+    stroke-width: 1.5;
+    fill: none;
+  }
+  .af-jump .tm {
+    fill: var(--handle-fill);
+    stroke: var(--build);
+    stroke-width: 1.5;
+  }
+  .af-jump .lv {
+    stroke: var(--build);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform-origin: 9px 15px;
+    transform: rotate(-32deg);
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .af-jump[aria-pressed="true"] .lv {
+    transform: rotate(0deg);
+  }
+  .af-jump[aria-pressed="true"] .tm.r {
+    fill: var(--build);
+  }
+  .af.free .af-jump {
+    display: none;
+  }
+
+  /* ---------- SVG：未通電＝虛線參考線，通電＝實線藍框 ---------- */
+  .af svg .w-base { fill: none; stroke: var(--guide); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .af svg .w-lit { fill: none; stroke: var(--build); stroke-width: 1.5; stroke-linejoin: miter; }
+  .af svg .c-base { fill: var(--bg); stroke: var(--guide); stroke-width: 1.5; }
+  .af svg .c-lit { fill: none; stroke: var(--build); stroke-width: 1.5; }
+  .af svg .jd { fill: var(--build); }
+  .af svg .jd-base { fill: var(--guide); }
+  .af svg .head-halo { fill: var(--build); opacity: 0.45; filter: var(--af-halo); }
+  .af svg .head-core { fill: #fff; }
+  .af svg .w-tail { fill: none; stroke: #dfe6ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: var(--af-halo); }
+  .af svg .m-on { fill: var(--build); fill-opacity: 0.16; stroke: var(--build); stroke-width: 2; filter: var(--af-halo); }
+  .af svg .hd { fill: var(--handle-fill); stroke: var(--build); stroke-width: 1.5; }
+  .af svg .t-lbl { font: 500 11px var(--font-mono), var(--font-cjk); fill: var(--text-2); letter-spacing: 0.06em; }
+  .af svg .t-blbl { font: 500 11px var(--font-mono), var(--font-cjk); fill: var(--build); letter-spacing: 0.06em; }
+  .af svg .t-name { font: 600 13.5px var(--font-cjk); fill: var(--text); }
+  .af[data-mode="mob"] svg .t-name { font-size: 12.5px; }
+  .af svg .t-sm { font: 400 12px var(--font-cjk); fill: var(--text-2); }
+  .af svg .m-base { fill: var(--bg); stroke: var(--guide); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .af svg .m-lit { fill: none; stroke: var(--build); stroke-width: 1.5; }
+  .af svg .m-line { stroke: var(--guide); stroke-width: 1; }
+  .af svg .t-num { font: 500 12px var(--font-mono); fill: var(--build); letter-spacing: 0.04em; }
+  .af svg .hdr-ai { fill: var(--hdr-ai-bg); }
+  .af svg .hdr-me { fill: var(--hdr-me-bg); }
+  .af svg .inv-ai { fill: var(--hdr-ai-fg); }
+  .af svg .inv-me { fill: var(--hdr-me-fg); }
+  .af svg .hl { fill: var(--build); fill-opacity: 0.3; }
+  .af svg .ripple { fill: none; stroke: var(--build); stroke-width: 1.5; filter: var(--af-halo); }
+  .af svg .glow-line { stroke: var(--build); stroke-width: 3; stroke-linecap: round; filter: var(--af-halo); }
+  .af svg .c-end { fill: none; stroke: var(--build); stroke-width: 1.5; }
+  .af svg .t-end { font: 500 11px var(--font-mono); fill: var(--build); letter-spacing: 0.06em; }
+  .af svg .ok-stroke { stroke: var(--ok) !important; }
+  .af svg .ok-fill { fill: var(--ok) !important; }
+  .af svg .skel-f { fill: var(--skel); }
+  .af svg .skel2-f { fill: var(--skel2); }
+  .af svg .txt2-f { fill: var(--text-2); }
+  .af svg .txt-f { fill: var(--text); }
+  .af svg .build-f { fill: var(--build); }
+  .af svg .o-guide { fill: none; stroke: var(--guide); stroke-width: 1; }
+  .af svg .o-build { fill: none; stroke: var(--build); stroke-width: 1.5; }
+  .af svg .mt { font: 500 10.5px var(--font-cjk); fill: var(--text); }
+  .af svg .mt.dim { fill: var(--text-2); font-weight: 400; }
+  .af svg .mono { font: 500 9.5px var(--font-mono); fill: var(--text-2); white-space: pre; font-variant-ligatures: none; }
+  .af svg .mono.b { fill: var(--build); }
+  .af svg .big-aa { font: 600 30px var(--font-latin); fill: var(--text); }
+  .af svg .abc { font: 600 13px var(--font-latin); fill: var(--text); letter-spacing: 0.06em; }
+  .af svg .abc.sm { font: 400 10px var(--font-latin); fill: var(--text-2); letter-spacing: 0.04em; }
+  .af svg .strike { stroke: var(--text-2); stroke-width: 1.2; }
+  .af svg .lt-f { fill: #e3e1db; fill-opacity: 0.75; }
+  .af svg .lt2-f { fill: #e3e1db; fill-opacity: 0.45; }
+</style>

@@ -6,7 +6,7 @@ import skillIcon01 from "../assets/icons/skill-01.png";
 import skillIcon02 from "../assets/icons/skill-02.png";
 import skillIcon03 from "../assets/icons/skill-03.png";
 import skillIcon04 from "../assets/icons/skill-04.png";
-import aiWorkflow from "../assets/illustrations/ai-workflow.png";
+import AiFlowCircuit from "../components/AiFlowCircuit.astro";
 import communityOnline from "../assets/photos/about-community-online.png";
 import communityOffline from "../assets/photos/about-community-offline.png";
 
@@ -192,16 +192,7 @@ const communityCards = [
             <br />
             重複性高的工作交給 AI 跑，縮減設計與驗證的週期；我負責核心的設計與決策，將注意力放在真正需要介入的地方。
           </p>
-          <button
-            type="button"
-            class="ai-flowchart-trigger"
-            aria-haspopup="dialog"
-            aria-controls="ai-lightbox"
-            data-build="block" data-group="flow"
-            data-label="Workflow"
-          >
-            <Image src={aiWorkflow} alt="AI 應用實踐高效設計六步驟流程圖：需求整理與知識管理、規格產出、概念發想、UI/UX 設計、Prototype 製作、交付與驗收文件產出" width={2160} quality={90} />
-          </button>
+          <AiFlowCircuit />
         </div>
       </section>
     </div>
@@ -272,41 +263,14 @@ const communityCards = [
 
   </article>
 
-  <Fragment slot="overlay">
-    <div class="lightbox" id="ai-lightbox" hidden>
-      <button type="button" class="lightbox-close" aria-label="關閉圖片">✕</button>
-      <Image src={aiWorkflow} alt="" width={3072} quality={90} loading="eager" class="lightbox-image" />
-    </div>
-  </Fragment>
 </BaseLayout>
 
 
 <script>
-  import { gsap } from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { startBuildAnimations } from "../build-anim";
 
-  gsap.registerPlugin(ScrollTrigger);
-
-  // 疊蓋轉場（原本是 CSS sticky）：桌機上「我擅長的事」停在畫面頂端，
-  // 深色的 AI 區塊往上捲時把它整個蓋住，然後正常捲動。
-  // 區段比畫面高時不釘住，否則下方的卡片會在被看到之前就被蓋掉。
-  const skillsBand = document.querySelector<HTMLElement>(".skills-band");
-  const aiBand = document.querySelector<HTMLElement>(".ai-band");
-  if (skillsBand && aiBand) {
-    gsap.matchMedia().add("(min-width: 40em)", () => {
-      if (skillsBand.offsetHeight > window.innerHeight) return;
-      const st = ScrollTrigger.create({
-        trigger: skillsBand,
-        start: "top top",
-        endTrigger: aiBand,
-        end: "top top",
-        pin: true,
-        pinSpacing: false,
-      });
-      return () => st.kill();
-    });
-  }
+  // 「我擅長的事」原本的釘住疊蓋轉場已移除：AI 區塊改成互動流程電路，
+  // 電路本身會在捲動時釘住（見 src/ai-flow/circuit.ts），兩段釘住接連出現會讓捲動卡兩次。
 
   startBuildAnimations();
 </script>
@@ -333,37 +297,6 @@ const communityCards = [
         button.classList.remove("copied");
       }, 1600);
     });
-  });
-
-  const lightbox = document.getElementById("ai-lightbox");
-  const trigger = document.querySelector<HTMLButtonElement>(".ai-flowchart-trigger");
-  const closeButton = lightbox?.querySelector<HTMLButtonElement>(".lightbox-close");
-  let lastFocused: HTMLElement | null = null;
-
-  const openLightbox = () => {
-    if (!lightbox) return;
-    lastFocused = document.activeElement as HTMLElement | null;
-    lightbox.hidden = false;
-    document.body.style.overflow = "hidden";
-    closeButton?.focus();
-  };
-
-  const closeLightbox = () => {
-    if (!lightbox) return;
-    lightbox.hidden = true;
-    document.body.style.overflow = "";
-    lastFocused?.focus();
-  };
-
-  trigger?.addEventListener("click", openLightbox);
-  closeButton?.addEventListener("click", closeLightbox);
-
-  lightbox?.addEventListener("click", (event) => {
-    if (event.target === lightbox) closeLightbox();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
   });
 </script>
 
@@ -656,67 +589,6 @@ const communityCards = [
     font-size: 14px;
     font-weight: 400;
     line-height: 2;
-  }
-
-  .ai-flowchart-trigger {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: zoom-in;
-  }
-
-  .ai-flowchart-trigger img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-5);
-    background: rgba(0, 0, 0, 0.85);
-  }
-
-  .lightbox[hidden] {
-    display: none;
-  }
-
-  .lightbox-image {
-    display: block;
-    max-width: min(90vw, 1200px);
-    max-height: 85vh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    border-radius: 8px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-  }
-
-  .lightbox-close {
-    position: fixed;
-    top: var(--space-3);
-    right: var(--space-3);
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.08);
-    color: #f0efec;
-    font-size: 1.1rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: background var(--transition-hover);
-  }
-
-  .lightbox-close:hover {
-    background: rgba(255, 255, 255, 0.16);
   }
 
   .skills {
